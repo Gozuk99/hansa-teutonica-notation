@@ -1,0 +1,79 @@
+; Hansa Teutonica Notation (HTN) - record grammar, version 0.1.0-draft
+; ABNF per RFC 5234 / RFC 7405 (case-sensitive strings are written "x" with
+; %s where case matters; every literal below is case-sensitive).
+;
+; Conventions
+;   * WS is any run of space, tab, CR, LF (and a leading U+FEFF BOM).
+;   * BLANK is a run of space or tab only (never a line break).
+;   * Tokens inside a turn are separated by WS. A "(" response, a comment
+;     or an annotation may touch the preceding token.
+;   * The CANONICAL FORM (SPEC.md section 3.3) is a strict subset of this
+;     grammar; writers must emit it, readers must accept this whole grammar.
+
+record        = *WS *( header WS ) *( comment WS ) *( turn WS ) *comment
+
+; ---- headers ---------------------------------------------------------------
+header        = "[" tag " " DQUOTE value DQUOTE "]"
+tag           = ALPHA *( ALPHA / DIGIT )
+value         = *( %x20-21 / %x23-5B / %x5D-10FFFF / "\"" DQUOTE / "\\" )
+                ; "\"" and "\\" are the two escapes; no line breaks
+; Known tags (SPEC.md section 3.2): Spec Board BoardVersion Players Modules
+; Ruleset StartSeat Markers Missions Favours Event Site Date Seat1..Seat5
+; Colours Clock Result. A tag may appear at most once. Unknown tags are legal.
+
+; ---- turns -----------------------------------------------------------------
+turn          = turn-number "." 1*BLANK seat ":" *( WS entry )
+turn-number   = 1*DIGIT
+seat          = %x31-35                       ; "1" .. "5"
+entry         = item [ annotation ] / comment
+annotation    = "!!" / "??" / "!?" / "?!" / "!" / "?"
+comment       = "{" *( %x00-7C / %x7E-10FFFF ) "}"      ; no "}" inside
+              / ";" *( %x00-09 / %x0B-10FFFF )          ; to end of line
+
+item          = income / place / displace / move / route-action
+              / bonus / favour / response / marker-place
+
+; ---- board addressing ------------------------------------------------------
+city          = 3UPPER                        ; e.g. LUB
+route         = city "-" city                 ; alphabetical, e.g. HAM-LUB
+space         = route "." 1*DIGIT             ; 1-based, from the alphabetically
+                                              ; first city, e.g. HAM-LUB.2
+office        = city "#" ( 1*DIGIT / "a" 1*DIGIT )
+piece         = "t" / "m"                     ; trader / merchant
+ability       = "A" / "P" / "B" / "K" / "L"   ; actions privilege bank keys book
+UPPER         = %x41-5A
+
+; ---- actions ---------------------------------------------------------------
+income        = "I" [ 1*DIGIT "t" ] [ 1*DIGIT "m" ]
+place         = "P" piece 1*BLANK space
+displace      = "D" piece 1*BLANK space 1*BLANK "-" 1*2piece
+move          = "M" 1*( 1*BLANK step )
+step          = space ( ">" / "<>" ) space    ; "<>" swaps two pieces
+route-action  = "C" 1*BLANK route [ 1*BLANK reward ]
+                [ 1*BLANK "=" marker-kind ] [ 1*BLANK "+" permanent ]
+reward        = ">" city                      ; office in that city
+              / ">>" city ":" piece ":" colour; extra office (Additional Post)
+              / "^" ability "@" city          ; ability upgrade tile
+              / "$" 1*DIGIT                   ; prestige level
+colour        = "g" / "s"
+marker-kind   = "EX" / "M3" / "AP" / "DV" / "A3" / "A4"
+marker        = marker-kind colour
+permanent     = "M2" [ "[" step-arg *( "," step-arg ) "]" ]
+              / "DP"
+              / "P2" [ "[" place-arg [ "," place-arg ] "]" ]
+              / "GC" "[" city ":" piece "]"
+              / "PW" [ "[" place-arg [ "," place-arg ] "]" ]
+step-arg      = space ( ">" / "<>" ) space
+place-arg     = piece "@" space [ "<" space ]
+bonus         = "B" 1*BLANK marker [ "[" bonus-args "]" ]
+bonus-args    = ability                                   ; DV
+              / office "," office                         ; EX
+              / m3-arg *( "," m3-arg )                    ; M3
+m3-arg        = "-" space                                 ; pick up
+              / "+" space "<" space                       ; put down, from
+favour        = "F" 1*BLANK 2UPPER "[" marker "," marker "]"
+response      = "(" seat ":" 1*( *BLANK resp-step ) *BLANK ")"
+resp-step     = "R" piece 1*BLANK space                   ; displaced piece
+              / "A" piece 1*BLANK space [ "<" space ]     ; additional piece
+              / "A-"                                      ; decline the rest
+marker-place  = "*" route

@@ -1,0 +1,21 @@
+The Hansa Teutonica Notation specification (SPEC.md, grammar.abnf, docs/) and
+the board file format (boards/schema.json) are licensed under the Creative
+Commons Attribution 4.0 International License (CC BY 4.0).
+
+To view a copy of this license, visit
+https://creativecommons.org/licenses/by/4.0/legalcode
+
+You are free to share and adapt the material for any purpose, even
+commercially, provided you give appropriate credit, link to the license, and
+indicate if changes were made.
+
+The board data files (boards/HT-*.json) are NOT covered by this license. They
+record the design of the published Hansa Teutonica boards and have their own,
+narrower terms: see boards/LICENSE.
+
+The software in this repository (lib/, bin/, test/) is licensed
+separately under the MIT License (see LICENSE).
+
+Hansa Teutonica is a game by Andreas Steding. The game's name and boards
+belong to their respective rights holders. The notation uses no rulebook text
+and no artwork.

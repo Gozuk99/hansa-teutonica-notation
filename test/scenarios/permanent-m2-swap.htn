@@ -1,0 +1,10 @@
+[Spec "0.1.0-draft"]
+[Board "HT-EAST"]
+[BoardVersion "1"]
+[Players "3"]
+[Modules "-"]
+[Ruleset "HTBB-1"]
+[StartSeat "1"]
+[Markers "ALL-BRN=M3g BRA-TAN=EXg KUL-STT=APg"]
+
+1. 1: C STR-WIS >STR +M2[ALL-BRN.1<>ALL-BRN.2]

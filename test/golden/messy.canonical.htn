@@ -1,0 +1,11 @@
+[Spec "0.1.0-draft"]
+[Board "HT-BASE-3"]
+[BoardVersion "1"]
+[Players "3"]
+[Modules "-"]
+[Markers "BRE-OSN=APg GOS-HIL=EXg LUN-PER=M3g"]
+[Note "kept as an extra tag"]
+
+1. 1: I3t Pt GOT-QUE.1 Pt GOT-QUE.2
+2. 2: Dt GOT-QUE.1 -t (1: Rt GOS-QUE.1 At GOS-QUE.2)
+3. 3: C GOT-QUE >GOT =A3 *GOS-HIL

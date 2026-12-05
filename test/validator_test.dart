@@ -1,0 +1,96 @@
+import 'package:htn/htn.dart';
+import 'package:test/test.dart';
+
+final registry = BoardRegistry.load('boards');
+
+const hdr = '''
+[Spec "0.1.0-draft"]
+[Board "HT-BASE-3"]
+[BoardVersion "1"]
+[Players "3"]
+[Modules "-"]
+[StartSeat "2"]
+[Markers "BRE-OSN=APg GOS-HIL=EXg LUN-PER=M3g"]
+''';
+
+List<String> errors(String body, {String header = hdr}) => [
+      for (final d in validateRecord(parseRecord('$header\n$body\n'), registry))
+        if (d.severity == Severity.error) d.message
+    ];
+
+void main() {
+  test('a correct record is valid', () {
+    expect(errors('1. 2: Pt GOT-QUE.1 Pt GOT-QUE.2\n2. 3: I3t\n3. 1: I3t'),
+        isEmpty);
+  });
+
+  test('unknown board', () {
+    expect(errors('', header: hdr.replaceFirst('HT-BASE-3', 'HT-NOPE')),
+        isNotEmpty);
+  });
+
+  test('player count not supported by the board', () {
+    expect(errors('', header: hdr.replaceFirst('"3"', '"5"')),
+        contains(contains('does not support 5 players')));
+  });
+
+  test('turns must be numbered consecutively', () {
+    expect(
+        errors('1. 2: I3t\n3. 1: I3t'), contains(contains('out of sequence')));
+  });
+
+  test('seats rotate from StartSeat', () {
+    expect(
+        errors('1. 2: I3t\n2. 1: I3t'), contains(contains('expected seat 3')));
+  });
+
+  test('unknown route', () {
+    expect(errors('1. 2: Pt YYY-ZZZ.1'), contains(contains('unknown route')));
+  });
+
+  test('space number beyond route length', () {
+    expect(errors('1. 2: Pt GOT-QUE.9'), contains(contains('only')));
+  });
+
+  test('trader on a merchant-only space (East)', () {
+    final h = hdr.replaceFirst('HT-BASE-3', 'HT-EAST').replaceFirst(
+        RegExp(r'\[Markers.*\]'),
+        '[Markers "BRA-TAN=EXg KUL-STT=EXg ALL-BRN=EXg"]');
+    expect(errors('1. 2: Pt DAN-MAL.4', header: h),
+        contains(contains('merchant')));
+    expect(errors('1. 2: Pm DAN-MAL.4', header: h), isEmpty);
+  });
+
+  test('reward city must be an end of the route', () {
+    expect(errors('1. 2: C GOT-QUE >HAM'), contains(contains('not an end')));
+  });
+
+  test('permanent marker only where the board has one', () {
+    expect(errors('1. 2: C GOT-QUE +M2[GOT-QUE.1>GOT-QUE.2]'),
+        contains(contains('has no permanent marker')));
+  });
+
+  test('response must follow a displacement', () {
+    expect(errors('1. 2: I3t (3: Rt GOT-QUE.1)'),
+        contains(contains('must follow')));
+  });
+
+  test('a seat cannot respond to itself', () {
+    expect(errors('1. 2: Dt GOT-QUE.1 -t (2: Rt GOT-QUE.1)'),
+        contains(contains('cannot respond to its own')));
+  });
+
+  test('more marker placements than draws', () {
+    expect(errors('1. 2: *GOS-HIL'), contains(contains('marker placement')));
+  });
+
+  test('favour tile needs module EF', () {
+    expect(
+        errors('1. 2: F DA[EXs,A3s]'), contains(contains('require module EF')));
+  });
+
+  test('Markers header must use the board\'s starting routes', () {
+    expect(errors('', header: hdr.replaceFirst('BRE-OSN', 'GOT-QUE')),
+        contains(contains('not a starting-marker route')));
+  });
+}

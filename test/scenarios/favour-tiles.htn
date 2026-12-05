@@ -1,0 +1,13 @@
+[Spec "0.1.0-draft"]
+[Board "HT-BASE-3"]
+[BoardVersion "1"]
+[Players "3"]
+[Modules "EF"]
+[Ruleset "HTBB-1"]
+[StartSeat "1"]
+[Markers "BRE-OSN=EXg GOS-HIL=M3g LUN-PER=APg"]
+[Favours "DA DC AS"]
+
+1. 1: F DA[A3s,EXg]
+2. 2: F DC[A3s,EXg]
+3. 3: F AS[A3s,EXg]

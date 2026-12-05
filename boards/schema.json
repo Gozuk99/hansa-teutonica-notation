@@ -1,0 +1,113 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/htn/boards/schema.json",
+  "title": "HTN board definition",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "version", "name", "playerCounts", "cities", "routes", "abilityTracks", "upgradeTiles", "prestige", "eastWest", "endCities", "startMarkerRoutes"],
+  "properties": {
+    "id": {"type": "string", "pattern": "^HT-[A-Z0-9]+(-[A-Z0-9]+)*$"},
+    "version": {"type": "integer", "minimum": 1},
+    "name": {"type": "string", "minLength": 1},
+    "playerCounts": {"type": "array", "minItems": 1, "items": {"type": "integer", "minimum": 2, "maximum": 5}},
+    "cities": {"type": "array", "minItems": 2, "items": {"$ref": "#/$defs/city"}},
+    "routes": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/route"}},
+    "abilityTracks": {"type": "array", "minItems": 5, "maxItems": 5, "items": {"$ref": "#/$defs/track"}},
+    "upgradeTiles": {"type": "array", "items": {"$ref": "#/$defs/upgradeTile"}},
+    "prestige": {"$ref": "#/$defs/prestige"},
+    "eastWest": {"$ref": "#/$defs/eastWest"},
+    "endCities": {"type": "integer", "minimum": 1},
+    "startMarkerRoutes": {"type": "array", "items": {"$ref": "#/$defs/routeId"}},
+    "countryPermission": {
+      "type": "object",
+      "propertyNames": {"$ref": "#/$defs/cityCode"},
+      "additionalProperties": {"type": "array", "minItems": 1, "items": {"enum": ["S", "W"]}}
+    }
+  },
+  "$defs": {
+    "cityCode": {"type": "string", "pattern": "^[A-Z]{3}$"},
+    "routeId": {"type": "string", "pattern": "^[A-Z]{3}-[A-Z]{3}$"},
+    "city": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "name", "offices"],
+      "properties": {
+        "code": {"$ref": "#/$defs/cityCode"},
+        "name": {"type": "string", "minLength": 1},
+        "offices": {"type": "array", "items": {"$ref": "#/$defs/office"}},
+        "flags": {"type": "array", "uniqueItems": true, "items": {"enum": ["green", "prestige"]}},
+        "country": {"enum": ["E", "S", "W", "WS"]}
+      }
+    },
+    "office": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["piece", "privilege"],
+      "properties": {
+        "piece": {"enum": ["t", "m"]},
+        "privilege": {"type": "integer", "minimum": 1, "maximum": 4},
+        "vp": {"type": "integer", "minimum": 1}
+      }
+    },
+    "route": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "a", "b", "spaces"],
+      "properties": {
+        "id": {"$ref": "#/$defs/routeId"},
+        "a": {"$ref": "#/$defs/cityCode"},
+        "b": {"$ref": "#/$defs/cityCode"},
+        "spaces": {"type": "integer", "minimum": 1, "maximum": 9},
+        "merchantOnly": {"type": "array", "uniqueItems": true, "items": {"type": "integer", "minimum": 1, "maximum": 9}},
+        "country": {"enum": ["E", "S", "W"]},
+        "permanentMarker": {"enum": ["M2", "DP", "P2", "GC", "PW"]}
+      }
+    },
+    "track": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ability", "name", "levels"],
+      "properties": {
+        "ability": {"enum": ["A", "P", "B", "K", "L"]},
+        "name": {"type": "string"},
+        "levels": {"type": "array", "minItems": 2, "items": {"type": "integer", "minimum": 1}}
+      }
+    },
+    "upgradeTile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ability", "city"],
+      "properties": {"ability": {"enum": ["A", "P", "B", "K", "L"]}, "city": {"$ref": "#/$defs/cityCode"}}
+    },
+    "prestige": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["city", "levels"],
+      "properties": {
+        "city": {"$ref": "#/$defs/cityCode"},
+        "levels": {
+          "type": "array", "minItems": 1,
+          "items": {
+            "type": "object", "additionalProperties": false,
+            "required": ["level", "privilege", "vp"],
+            "properties": {
+              "level": {"type": "integer", "minimum": 1},
+              "privilege": {"type": "integer", "minimum": 1, "maximum": 4},
+              "vp": {"type": "integer", "minimum": 0}
+            }
+          }
+        }
+      }
+    },
+    "eastWest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["west", "east", "awards"],
+      "properties": {
+        "west": {"$ref": "#/$defs/cityCode"},
+        "east": {"$ref": "#/$defs/cityCode"},
+        "awards": {"type": "array", "minItems": 1, "items": {"type": "integer", "minimum": 0}}
+      }
+    }
+  }
+}

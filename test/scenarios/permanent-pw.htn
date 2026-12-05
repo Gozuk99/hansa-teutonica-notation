@@ -1,0 +1,10 @@
+[Spec "0.1.0-draft"]
+[Board "HT-BRIT-3"]
+[BoardVersion "1"]
+[Players "3"]
+[Modules "-"]
+[Ruleset "HTBB-1"]
+[StartSeat "1"]
+[Markers "COV-NOT=APg LAN-RIC=EXg SAL-SOU=M3g"]
+
+1. 1: C CAL-SOU >CAL +PW[t@CHE-CON.3,t@CHE-CON.2]

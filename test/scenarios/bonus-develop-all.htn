@@ -1,0 +1,10 @@
+[Spec "0.1.0-draft"]
+[Board "HT-BASE-3"]
+[BoardVersion "1"]
+[Players "3"]
+[Modules "-"]
+[Ruleset "HTBB-1"]
+[StartSeat "1"]
+[Markers "BRE-OSN=EXg GOS-HIL=M3g LUN-PER=APg"]
+
+1. 1: B A3s B DVs[A] B DVs[B] B DVs[K] B DVs[L]

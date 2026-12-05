@@ -1,0 +1,14 @@
+[Board "HT-BASE-3"]
+[Players "3"]
+[Spec "0.1.0-draft"]
+[Markers "LUN-PER=M3g   GOS-HIL=EXg BRE-OSN=APg"]
+[BoardVersion "1"]
+[Modules "-"]
+[Note "kept as an extra tag"]
+
+; a hand-written record with commentary, odd spacing and annotations
+
+1. 1:   I3t  {take three}
+        Pt   GOT-QUE.1!   Pt GOT-QUE.2?
+2.  2: Dt GOT-QUE.1 -t (1: Rt GOS-QUE.1  At GOS-QUE.2) ; reply
+3. 3: C GOT-QUE >GOT =A3 *GOS-HIL

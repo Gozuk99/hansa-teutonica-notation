@@ -1,0 +1,21 @@
+Board data licence (DRAFT - to be confirmed against the Hansa Teutonica
+digital licence before any public release)
+
+Applies to: the board data files in this directory (HT-*.json).
+Does not apply to: schema.json (the file format, CC BY 4.0 - see
+../SPEC-LICENSE).
+
+The board data files record the design of the published Hansa Teutonica
+boards (city names, route connections, space counts, office layouts and
+values). All rights in that design remain with its rights holders. The files
+are made available under licence for the limited purpose below.
+
+Permission is granted, free of charge, to use, copy and redistribute these
+files, unmodified, solely to read, write, validate, convert and display
+Hansa Teutonica Notation (HTN) records and positions.
+
+No other right is granted. In particular, this permission does not cover
+using the files, or data derived from them, to build or distribute a
+playable implementation of Hansa Teutonica or any other game.
+
+The files are provided "as is", without warranty of any kind.
