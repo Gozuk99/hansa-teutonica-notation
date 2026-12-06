@@ -57,6 +57,19 @@ void main() {
     });
   }
 
+  test('extra-first displacement preserves piece and destination order', () {
+    // Turn excerpt: the extra merchant takes the last nearby spot before
+    // the displaced trader moves to a route one step farther out.
+    final rec = parseRecord(read('test/scenarios/displace-extra-first.htn'));
+    final items = parseRecord(writeRecord(rec)).turns.single.items;
+    final response = items.whereType<Response>().single;
+    expect(response.seat, 2);
+    expect(
+      response.steps.map((s) => (s.kind, s.piece, s.space, s.from)).toList(),
+      [('A', 'm', 'GOS-QUE.1', null), ('R', 't', 'GOS-HIL.1', null)],
+    );
+  });
+
   // Each hand-built scenario record exists to
   // exercise one token the self-play corpus never produces; pin the token.
   const tokens = {
