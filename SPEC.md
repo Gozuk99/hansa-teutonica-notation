@@ -152,7 +152,7 @@ appended to an item. Both are discarded by the canonical form (the commentary va
 | `C ROUTE [reward] [=KIND] [+PERM]` | **Create trade route**: cash in a route fully occupied by the active seat | reward, draw and permanent in this order |
 | `B MARKER[args]` | **Use a held bonus marker** | see below |
 | `F TILE[M1,M2]` | **Acquire an Emperor's Favour tile** by handing in two markers; ends the turn (EF only) | markers sorted |
-| `*ROUTE` | **Place** a drawn bonus marker next to a route (end of turn) | one per draw |
+| `*ROUTE` | **Place** a drawn bonus marker next to a route (end of turn) | one per draw, in recorded draw order |
 
 Route rewards: `>CITY` the leftmost vacant office of that end city; `>>CITY:p:c` an extra office in
 that end city using piece `p` and an Additional Post marker of colour `c`; `^X@CITY` take the ability
@@ -161,6 +161,14 @@ upgrade tile for ability `X` in that end city; `$N` take prestige level `N` (pre
 (engine rule). The base office of `>>` is the leftmost occupied one. `=KIND` is the silver marker
 drawn from the hidden pile because the route carried a marker; the marker claimed from the board is
 visible in the position and is not repeated.
+
+Write the end-of-turn `*ROUTE` entries in the order of the recorded draws: the first entry is
+the destination of the first `=KIND` draw, the second is the destination of the second draw,
+and so on. This is a recording convention, not a rule about the physical order of placement.
+For example, in this [three-draw turn excerpt](test/scenarios/three-replacement-markers.htn),
+the player draws `A3`, `DV`, and `EX`, in that order. The entries
+`*HAM-LUB *DOR-DUI *ARN-DUI` put the new +3 Actions marker on Hamburg–Lübeck, Develop Ability
+on Dortmund–Duisburg, and Exchange Trading Posts on Arnhem–Duisburg.
 
 Permanent markers: `+M2[STEP...]` use it (steps as in `M`); `+DP`; `+P2[p@SPACE,p@SPACE]` the freed
 pieces placed (type `p`); `+GC[CITY:p]` post in a green city; `+PW[p@SPACE<SRC,...]` pieces into Wales
@@ -216,7 +224,7 @@ per kind* is, because that is what a player can infer.)
 | 3 | turn:seat | `N:S`; seat `0` when the game is over | `5:2` |
 | 4 | turn counters | `a<actions taken>+<bonus actions>p<markers placed>w<wales used>s<scotland used>` then flags `L` London used, `W` Wales-fixed used, `S` Scotland-fixed used | `a2+0p0w0s0` |
 | 5 | pending sub-step | `-` or see 4.1 | `-` |
-| 6 | marker queue | `-` or `seat:KIND,...` drawn markers waiting to be placed (`??` if unknown) | `1:EX` |
+| 6 | marker queue | `-` or `seat:KIND,...` drawn markers waiting to be placed, in draw order (`??` if unknown) | `1:EX` |
 | 7 | spaces | `ROUTE=cells,...` one cell per space from `.1`; `.` empty, else `<seat><piece>`; routes with no pieces omitted | `HAM-LUB=2m1t` |
 | 8 | offices | `CITY=cells[+extras],...`; cells as above in office order, `+` then additional offices `<seat><piece>`, suffix `x` when made via marker | `HAM=1t+2mx` |
 | 9 | prestige | `-` or `level:seat,...` | `1:2` |

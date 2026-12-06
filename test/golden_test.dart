@@ -57,6 +57,28 @@ void main() {
     });
   }
 
+  test('three replacement destinations retain recorded draw order', () {
+    final rec =
+        parseRecord(read('test/scenarios/three-replacement-markers.htn'));
+    final items = parseRecord(writeRecord(rec)).turns.single.items;
+    final draws = items
+        .whereType<RouteAction>()
+        .map((claim) => claim.draw)
+        .nonNulls
+        .toList();
+    final destinations = items
+        .whereType<MarkerPlace>()
+        .map((placement) => placement.route)
+        .toList();
+    expect(draws, hasLength(3));
+    expect(destinations, hasLength(3));
+    expect(List.generate(3, (i) => (draws[i], destinations[i])), [
+      ('A3', 'HAM-LUB'),
+      ('DV', 'DOR-DUI'),
+      ('EX', 'ARN-DUI'),
+    ]);
+  });
+
   // Each hand-built scenario record exists to
   // exercise one token the self-play corpus never produces; pin the token.
   const tokens = {
