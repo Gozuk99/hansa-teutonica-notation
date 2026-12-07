@@ -24,3 +24,4 @@ First draft of the notation.
 - SPEC §3.3: an office claim always targets the leftmost vacant office, no skipping; inventory rules
   question 6 (bare `C ROUTE`) marked resolved (#5).
 - Validator: `Markers` must hold exactly one each of `EXg`, `APg`, `M3g` (any arrangement); the East merchant-only test used three `EXg` and now uses a valid trio (#7).
+- Validator rejects a missing or unknown `BoardVersion` and a missing `Modules` (`-` stays valid); `BoardRegistry` holds several versions per board id and `resolve(id, version)` picks the exact pair for records and HTN-POS; regression test with a second board version built at run time (#2).
