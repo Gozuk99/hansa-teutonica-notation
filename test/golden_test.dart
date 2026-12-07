@@ -79,6 +79,30 @@ void main() {
     ]);
   });
 
+  test('scenario preserves four interleaved action markers in a 19-action turn',
+      () {
+    // A turn excerpt: five base actions and two held markers of each kind.
+    final rec =
+        parseRecord(read('test/scenarios/interleaved-bonus-actions.htn'));
+    final roundTripped = parseRecord(writeRecord(rec));
+    final markerUses = <(int, String)>[];
+    var paidActions = 0;
+    for (final item in roundTripped.turns.single.items) {
+      if (item is Bonus) {
+        markerUses.add((paidActions, item.marker));
+      } else if (item is Income || item is Place || item is RouteAction) {
+        paidActions++;
+      } else {
+        fail('Unexpected item in the bonus-actions scenario: $item');
+      }
+    }
+
+    // The final +4 follows action 15, after the base actions and the first
+    // three bonuses have all been spent.
+    expect(markerUses, [(0, 'A4s'), (1, 'A3s'), (4, 'A3s'), (15, 'A4s')]);
+    expect(paidActions, 19);
+  });
+
   // Each hand-built scenario record exists to
   // exercise one token the self-play corpus never produces; pin the token.
   const tokens = {

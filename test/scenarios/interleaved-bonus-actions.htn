@@ -1,0 +1,10 @@
+[Spec "0.1.0-draft"]
+[Board "HT-BASE-3"]
+[BoardVersion "1"]
+[Players "3"]
+[Modules "-"]
+[Ruleset "HTBB-1"]
+[StartSeat "1"]
+[Markers "BRE-OSN=EXg GOS-HIL=M3g LUN-PER=APg"]
+
+1. 1: B A4s I3t B A3s Pt DOR-DUI.1 Pt DOR-DUI.2 C DOR-DUI B A3s Pt KAM-OSN.1 Pt KAM-OSN.2 C KAM-OSN I3t Pt GOS-MAG.1 Pt GOS-MAG.2 C GOS-MAG Pt DOR-DUI.1 Pt DOR-DUI.2 C DOR-DUI I3t B A4s Pt KAM-OSN.1 Pt KAM-OSN.2 C KAM-OSN I3t
