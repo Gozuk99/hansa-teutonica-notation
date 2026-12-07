@@ -23,3 +23,4 @@ First draft of the notation.
   prestige 3/4, favour tiles and Develop markers; goldens in `test/scenarios/`.
 - SPEC §3.3: an office claim always targets the leftmost vacant office, no skipping; inventory rules
   question 6 (bare `C ROUTE`) marked resolved (#5).
+- Validator: `Markers` must hold exactly one each of `EXg`, `APg`, `M3g` (any arrangement); the East merchant-only test used three `EXg` and now uses a valid trio (#7).
