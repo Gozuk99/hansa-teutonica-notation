@@ -249,6 +249,12 @@ List<Diagnostic> validateRecord(GameRecord r, BoardRegistry registry) {
   }
 
   var expectedTurn = startTurn;
+  // tile -> seat that holds it; a [Position] start may already hold tiles.
+  final favourHolder = <String, int>{
+    if (start != null)
+      for (final e in start.favourOwned.entries)
+        for (final tile in e.value) tile: e.key,
+  };
   for (final t in r.turns) {
     if (t.number != expectedTurn) {
       err('turn number ${t.number} out of sequence (expected $expectedTurn)',
@@ -274,13 +280,33 @@ List<Diagnostic> validateRecord(GameRecord r, BoardRegistry registry) {
             : 0,
         placed = 0;
     Item? prev;
+    // Seats holding IT that still owe an Income favour response this turn.
+    var awaiting = <int>{};
+    void flushAwaiting(int l, int c) {
+      for (final h in awaiting) {
+        warn(
+            'seat $h holds the Income favour tile but no response '
+            '(ITt, ITm or IT-) follows the income',
+            l,
+            c);
+      }
+      awaiting = {};
+    }
+
     for (final it in t.items) {
       final l = it.line, c = it.col;
+      if (it is! Comment && !(it is Response && it.isIncomeFavour)) {
+        flushAwaiting(l, c);
+      }
       switch (it) {
         case Comment():
           continue;
         case Income():
           if (it.traders + it.merchants < 0) err('negative income', l, c);
+          if (it.traders + it.merchants > 0 && modSet.contains('EF')) {
+            final h = favourHolder['IT'];
+            if (h != null && h != t.seat) awaiting = {h};
+          }
         case Place():
           checkSpace(it.space, l, c, piece: it.piece);
         case Displace():
@@ -296,6 +322,14 @@ List<Diagnostic> validateRecord(GameRecord r, BoardRegistry registry) {
           if (it.markers.length == 2 &&
               it.markers[0].compareTo(it.markers[1]) > 0) {
             warn('favour markers should be sorted (canonical form)', l, c);
+          }
+          // Each tile exists once: a second purchase is an error and the
+          // original holder stays.
+          final held = favourHolder[it.tile];
+          if (held != null) {
+            err('favour tile ${it.tile} is already held by seat $held', l, c);
+          } else {
+            favourHolder[it.tile] = t.seat;
           }
         case Bonus():
           final kind = it.marker.substring(0, 2);
@@ -319,7 +353,31 @@ List<Diagnostic> validateRecord(GameRecord r, BoardRegistry registry) {
           }
           if (it.seat == t.seat)
             err('a seat cannot respond to its own displacement', l, c);
-          if (prev is! Displace && prev is! Response) {
+          if (it.isIncomeFavour) {
+            if (!modSet.contains('EF')) {
+              err('the Income favour response requires module EF', l, c);
+            } else if (favourHolder['IT'] != it.seat) {
+              err('seat ${it.seat} does not hold the Income favour tile (IT)',
+                  l, c);
+            }
+            if (prev is! Income && !(prev is Response && prev.isIncomeFavour)) {
+              err('an Income favour response must follow an income (I)', l, c);
+            } else if (!awaiting.remove(it.seat) &&
+                favourHolder['IT'] == it.seat &&
+                it.seat != t.seat) {
+              err('no Income favour response is due from seat ${it.seat} here',
+                  l, c);
+            }
+            // Several holders answer in turn order after the active seat.
+            int rank(int s) => (s - t.seat + players) % players;
+            for (final w in awaiting) {
+              if (rank(w) < rank(it.seat)) {
+                err('Income favour responses go in turn order (seat $w first)',
+                    l, c);
+              }
+            }
+          } else if (prev is! Displace && prev is! Response ||
+              (prev is Response && prev.isIncomeFavour)) {
             err('a response must follow a displacement (D)', l, c);
           }
           for (final s in it.steps) {
@@ -396,6 +454,7 @@ List<Diagnostic> validateRecord(GameRecord r, BoardRegistry registry) {
       }
       prev = it;
     }
+    flushAwaiting(t.line, t.col);
     if (placed > draws) {
       err('turn ${t.number}: $placed marker placement(s) but only $draws draw(s)',
           t.line, t.col);
