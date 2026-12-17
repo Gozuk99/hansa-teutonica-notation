@@ -316,6 +316,7 @@ List<Diagnostic> validateRecord(GameRecord r, BoardRegistry registry) {
       openDisplacement = null;
     }
 
+    final replacementRoutes = <String>{};
     // Seats holding IT that still owe an Income favour response this turn.
     var awaiting = <int>{};
     void flushAwaiting(int l, int c) {
@@ -333,6 +334,10 @@ List<Diagnostic> validateRecord(GameRecord r, BoardRegistry registry) {
       final l = it.line, c = it.col;
       if (it is! Comment && !(it is Response && !it.isIncomeFavour)) {
         finishDisplacement();
+      }
+      if (placed > 0 && it is! Comment && it is! MarkerPlace) {
+        err('only marker placements may follow the first replacement placement',
+            l, c);
       }
       if (it is! Comment && !(it is Response && it.isIncomeFavour)) {
         flushAwaiting(l, c);
@@ -394,6 +399,9 @@ List<Diagnostic> validateRecord(GameRecord r, BoardRegistry registry) {
             if (routes[it.route]!.permanentMarker != null) {
               err('marker placement: ${it.route} already has a permanent bonus marker',
                   l, c);
+            }
+            if (!replacementRoutes.add(it.route)) {
+              err('cannot place two replacement markers on ${it.route}', l, c);
             }
           }
         case Response():
@@ -527,6 +535,13 @@ List<Diagnostic> validateRecord(GameRecord r, BoardRegistry registry) {
     if (placed > draws) {
       err('turn ${t.number}: $placed marker placement(s) but only $draws draw(s)',
           t.line, t.col);
+    }
+    if (t != r.turns.last && placed < draws) {
+      err(
+          'turn ${t.number}: ${draws - placed} replacement marker(s) unplaced '
+          'before the next turn',
+          t.line,
+          t.col);
     }
   }
   return out;
