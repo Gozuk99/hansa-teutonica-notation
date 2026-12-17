@@ -192,9 +192,14 @@ List<Diagnostic> validateRecord(GameRecord r, BoardRegistry registry) {
   if (start == null && modSet.contains('MC') && missions == null) {
     warn('module MC is on but there is no [Missions] header');
   }
+  Set<String>? availableFavours;
   if (r.header('Favours') != null) {
     if (!modSet.contains('EF')) err('[Favours] requires module EF');
     final tiles = r.header('Favours')!.split(' ');
+    availableFavours = tiles.toSet();
+    if (availableFavours.length != tiles.length) {
+      err('[Favours] cannot list the same tile twice');
+    }
     if (tiles.length != players)
       err('[Favours] must list $players tiles (one per player)');
     for (final t in tiles) {
@@ -202,6 +207,8 @@ List<Diagnostic> validateRecord(GameRecord r, BoardRegistry registry) {
     }
   } else if (start == null && modSet.contains('EF')) {
     warn('module EF is on but there is no [Favours] header');
+  } else if (start != null) {
+    availableFavours = start.favourDisplay.toSet();
   }
   if (modSet.contains('MC') &&
       !const {'HT-BASE-3', 'HT-BASE-45'}.contains(boardId)) {
@@ -327,6 +334,7 @@ List<Diagnostic> validateRecord(GameRecord r, BoardRegistry registry) {
     }
 
     final replacementRoutes = <String>{};
+    var boughtFavour = false;
     // Seats holding IT that still owe an Income favour response this turn.
     var awaiting = <int>{};
     void flushAwaiting(int l, int c) {
@@ -348,6 +356,9 @@ List<Diagnostic> validateRecord(GameRecord r, BoardRegistry registry) {
       if (placed > 0 && it is! Comment && it is! MarkerPlace) {
         err('only marker placements may follow the first replacement placement',
             l, c);
+      }
+      if (boughtFavour && it is! Comment) {
+        warn('no gameplay may follow a Favour purchase in the same turn', l, c);
       }
       if (it is! Comment && !(it is Response && it.isIncomeFavour)) {
         flushAwaiting(l, c);
@@ -381,6 +392,15 @@ List<Diagnostic> validateRecord(GameRecord r, BoardRegistry registry) {
         case Favour():
           if (!modSet.contains('EF'))
             err('favour tiles require module EF', l, c);
+          if (boughtFavour)
+            err('only one Favour may be purchased per turn', l, c);
+          if (prev != null ||
+              (start != null &&
+                  t.number == start.turn &&
+                  (start.actionsTaken != 0 || start.bonusActions != 0))) {
+            err('a Favour purchase must be at the start of the turn', l, c);
+          }
+          boughtFavour = true;
           if (it.markers.length == 2 &&
               it.markers[0].compareTo(it.markers[1]) > 0) {
             warn('favour markers should be sorted (canonical form)', l, c);
@@ -390,6 +410,9 @@ List<Diagnostic> validateRecord(GameRecord r, BoardRegistry registry) {
           final held = favourHolder[it.tile];
           if (held != null) {
             err('favour tile ${it.tile} is already held by seat $held', l, c);
+          } else if (availableFavours != null &&
+              !availableFavours.remove(it.tile)) {
+            err('favour tile ${it.tile} is not in the display', l, c);
           } else {
             favourHolder[it.tile] = t.seat;
           }
