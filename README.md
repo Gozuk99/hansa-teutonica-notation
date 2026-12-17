@@ -18,8 +18,8 @@ expansions), in the spirit of PGN for chess, plus a one-line position string (HT
 
 **Status: 0.1.0-draft.** Not reviewed by a maintainer yet; see [REVIEW.md](REVIEW.md).
 
-New 0.2 exports carry a stable `GameId` and a `Checksum`;
-the example above is a readable legacy record. See [SPEC.md](SPEC.md#36-game-identity-and-checksum-since-02).
+Exporters should write a stable `GameId` and a `Checksum`. Both are optional
+for handwritten records like the example above. See [SPEC.md](SPEC.md#36-game-identity-and-checksum).
 
 | What | Where |
 |---|---|

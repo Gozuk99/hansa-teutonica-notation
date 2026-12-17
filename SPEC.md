@@ -120,8 +120,8 @@ MUST NOT appear twice. Unknown tags MUST be preserved by writers and ignored by 
 | `Favours` | with EF | the initial display, in display order, one tile per seat |
 | `Position` | no | an HTN-POS string (section 4) the record starts from, instead of the standard setup (3.5) |
 | `Event`, `Site`, `Date`, `Seat1`..`Seat5`, `Colours`, `Clock`, `Result` | no | free text; names, colours, time controls, result |
-| `GameId` | yes since 0.2 | stable exporter-assigned game identifier (3.6) |
-| `Checksum` | yes since 0.2 | SHA-256 of the canonical record (3.6) |
+| `GameId` | no | stable exporter-assigned game identifier (3.6) |
+| `Checksum` | no | SHA-256 of the canonical record (3.6) |
 
 Players are **seats 1-5**. Seat colours are an optional header (`Colours "1=red 2=blue"`), never part
 of movetext, so a record is independent of how a table happened to seat people.
@@ -271,13 +271,14 @@ setup. It makes a snippet - a puzzle, a test case, an example of one rare move -
 11. 3: I3t
 ```
 
-### 3.6 Game identity and checksum (since 0.2)
+### 3.6 Game identity and checksum
 
-An exporter MUST write both headers in new `0.2.0-draft` records, including
-partial records and records that start from a `[Position]`. This does not change
-the standalone HTN-POS string. Older `0.1.0-draft` records still validate using
-their original rules and header ordering; these two names were not standardized
-in that version.
+Both headers are independently optional. Handwritten records and snippets may
+omit either or both without changing their `Spec`. Exporters SHOULD write both,
+including for partial records and records that start from a `[Position]`.
+This does not change standalone HTN-POS. Records written for `0.1.0-draft`
+keep the original canonical header order; if present, these two tags sort with
+the extra tags in that draft. The reference `stamp` command emits 0.2 exports.
 
 **GameId** has the form `source:id`. The source is a namespace the exporter
 controls: a lowercase ASCII letter or digit followed by zero or more lowercase
@@ -294,12 +295,12 @@ To compute it:
 
 1. Omit the entire `Checksum` header, even if one is already present.
 2. Write the record in the canonical form defined for its `Spec` (3.4), without
-   comments or annotation glyphs. Include `GameId`, all other headers (including
+   comments or annotation glyphs. Include `GameId` if present, all other headers (including
    unknown ones), and all turns. Keep the final LF.
 3. Hash those UTF-8 bytes with SHA-256, with no byte order mark.
 
-A validator MUST reject a missing header, a malformed value, or a digest that
-does not match. A formatter preserves an existing checksum; it does not silently
+A validator MUST check each of these headers when present and reject a malformed
+value or a digest that does not match. A formatter preserves an existing checksum; it does not silently
 replace it after edits. Exporters explicitly recompute it when exporting changed
 content. Changes only to line endings, insignificant formatting, comments, or
 annotation glyphs leave the digest unchanged. The checksum is neither a signature

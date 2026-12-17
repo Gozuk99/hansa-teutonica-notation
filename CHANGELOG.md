@@ -2,9 +2,9 @@
 
 ## 0.2.0-draft (unreleased)
 
-- Require `GameId` and `Checksum` on new-format game records; continue to
-  accept legacy 0.1 records. Add canonical SHA-256 verification, test vectors,
-  and an explicit `stamp` command for exporters.
+- Add optional `GameId` and `Checksum` headers. Exporters should write both;
+  handwritten records may omit either. Add canonical SHA-256 verification,
+  test vectors, and an explicit `stamp` command for exporters.
 
 ## 0.1.0-draft (unreleased)
 

@@ -11,12 +11,12 @@ final routeRe = RegExp('^$routePat\$');
 final spaceRe = RegExp('^$spacePat\$');
 final officeRe = RegExp('^$officePat\$');
 
-/// First record version requiring exporter identity and a content checksum.
+/// First draft with dedicated canonical positions for the optional headers.
 const identifiedRecordSpec = '0.2.0-draft';
 final gameIdRe = RegExp(r'^[a-z0-9][a-z0-9._-]*:[A-Za-z0-9][A-Za-z0-9._~-]*$');
 final recordChecksumRe = RegExp(r'^sha256:[0-9a-f]{64}$');
 
-bool requiresRecordIdentity(String? spec) {
+bool usesIdentityHeaderOrder(String? spec) {
   final match = RegExp(r'^0\.([0-9]+)(?:\.|-|$)').firstMatch(spec ?? '');
   return (int.tryParse(match?[1] ?? '') ?? 0) >= 2;
 }

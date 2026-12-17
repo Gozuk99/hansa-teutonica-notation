@@ -40,17 +40,13 @@ List<Diagnostic> validateRecord(GameRecord r, BoardRegistry registry) {
   } else if (r.specVersionWarning case final warning?) {
     warn(warning);
   }
-  if (requiresRecordIdentity(spec)) {
-    final gameId = r.header('GameId');
-    if (gameId == null) {
-      err('missing [GameId] header');
-    } else if (!gameIdRe.hasMatch(gameId)) {
-      err('[GameId] must have the form source:id');
-    }
-    final checksum = r.header('Checksum');
-    if (checksum == null) {
-      err('missing [Checksum] header');
-    } else if (!recordChecksumRe.hasMatch(checksum)) {
+  final gameId = r.header('GameId');
+  if (gameId != null && !gameIdRe.hasMatch(gameId)) {
+    err('[GameId] must have the form source:id');
+  }
+  final checksum = r.header('Checksum');
+  if (checksum != null) {
+    if (!recordChecksumRe.hasMatch(checksum)) {
       err('[Checksum] must be sha256: followed by 64 lowercase hex digits');
     } else if (checksum != recordChecksum(r)) {
       err('[Checksum] does not match the canonical record');

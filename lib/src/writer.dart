@@ -42,7 +42,7 @@ String _escape(String v) => v.replaceAll(r'\', r'\\').replaceAll('"', r'\"');
 String writeRecord(GameRecord r, {bool keepCommentary = false}) {
   final b = StringBuffer();
   final known = {for (final h in r.headers) h.tag: h};
-  final order = requiresRecordIdentity(r.header('Spec'))
+  final order = usesIdentityHeaderOrder(r.header('Spec'))
       ? _identifiedHeaderOrder
       : canonicalHeaderOrder;
   final extras = r.headers

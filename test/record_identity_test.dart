@@ -50,23 +50,48 @@ void main() {
         (reversed.turns.single.items.single as Favour).markers, ['M3g', 'APg']);
   });
 
-  test('legacy 0.1 still validates without identity or checksum', () {
-    expect(errors(seed), isEmpty);
-    expect(writeRecord(seed), legacy);
-    final old = parseRecord(
-        legacy.replaceFirst('\n\n', '\n[GameId "old"]\n[Checksum "old"]\n\n'));
-    expect(errors(old), isEmpty);
-    expect(writeRecord(old), contains('[Checksum "old"]\n[GameId "old"]\n\n'));
-  });
+  for (final version in ['0.1.0-draft', '0.2.0-draft']) {
+    test('$version accepts neither, either, or both optional headers', () {
+      final text = legacy.replaceFirst('0.1.0-draft', version);
+      for (final withId in [false, true]) {
+        for (final withChecksum in [false, true]) {
+          final unsigned = parseRecord(withId
+              ? text.replaceFirst('\n\n', '\n[GameId "$id"]\n\n')
+              : text);
+          final record = withChecksum
+              ? GameRecord([
+                  ...unsigned.headers,
+                  Header('Checksum', recordChecksum(unsigned)),
+                ], unsigned.turns)
+              : unsigned;
+          final formatted = writeRecord(record);
+          final reparsed = parseRecord(formatted);
+          expect(validateRecord(reparsed, registry), isEmpty);
+          expect(reparsed.header('Spec'), version);
+          expect(reparsed.header('GameId'), withId ? id : isNull);
+          expect(reparsed.header('Checksum'),
+              withChecksum ? recordChecksum(unsigned) : isNull);
+          if (!withId && !withChecksum) expect(formatted, text);
+          if (withId && withChecksum && version == '0.1.0-draft') {
+            expect(formatted, contains(']\n[GameId "$id"]\n\n'));
+          }
+        }
+      }
+    });
 
-  test('0.2 requires both headers and checks their syntax', () {
-    final bare = parseRecord(legacy.replaceFirst('0.1.0-draft', '0.2.0-draft'));
-    expect(
-        errors(bare), ['missing [GameId] header', 'missing [Checksum] header']);
-    expect(errors(parseRecord(exported.replaceFirst(id, 'bad id'))),
-        contains(contains('source:id')));
-    expect(errors(parseRecord(exported.replaceFirst(first, 'sha256:short'))),
-        contains(contains('64 lowercase hex digits')));
+    test('$version rejects each malformed or mismatched header on its own', () {
+      final text = legacy.replaceFirst('0.1.0-draft', version);
+      List<String> withHeader(String header) =>
+          errors(parseRecord(text.replaceFirst('\n\n', '\n$header\n\n')));
+      expect(withHeader('[GameId "bad id"]'), contains(contains('source:id')));
+      expect(withHeader('[Checksum "sha256:short"]'),
+          contains(contains('64 lowercase hex digits')));
+      expect(withHeader('[Checksum "$first"]'),
+          contains(contains('does not match')));
+    });
+  }
+
+  test('stamp rejects malformed GameId', () {
     expect(
         () => stampRecord(seed, gameId: 'noNamespace'), throwsFormatException);
   });
