@@ -37,7 +37,7 @@ omitted (see column "derived, not written").
 | 17 | Exchange Bonus Marker | active | opponent and used marker | `B XBs[2,A3s]` | new ownership and used states |
 | 18 | Deploy Tribute or Block | active | route | `B TRs[HAM-LUB]`, `B BLs[HAM-LUB]` | owner commits one trader |
 | 19 | Tribute after an office | owner, possibly active | pieces transferred | `(1: TRtm)` | endpoint trigger |
-| 20 | Ordinary Place on a blocked route | active | piece(s) returned | `Pt HAM-LUB.1 -m` | Block owner also pays |
+| 20 | Ordinary Place on a blocked route | active | piece(s) returned | `Pt HAM-LUB.1 [BP=m]` | Block owner also pays |
 
 Choices the UI has but that are **not** moves, and so have no token: selecting a piece then changing
 your mind; a Move cancelled before any piece moved; the game offering "end turn" (ending is implicit in

@@ -85,7 +85,7 @@ class Income extends Item {
   Income(this.traders, this.merchants);
 }
 
-/// `Pt LUB-HAM.2`.
+/// `Pt LUB-HAM.2` or `Pt HAM-LUB.1 [BP=m]`.
 class Place extends Item {
   final String piece;
   final String space;

@@ -83,7 +83,7 @@ String _item(Item it) {
       final m = it.merchants > 0 ? '${it.merchants}m' : '';
       return 'I$t$m';
     case Place():
-      return 'P${it.piece} ${it.space}${it.pay == null ? '' : ' -${it.pay}'}';
+      return 'P${it.piece} ${it.space}${it.pay == null ? '' : ' [BP=${it.pay}]'}';
     case Displace():
       return 'D${it.piece} ${it.space} -${it.pay}';
     case Move():

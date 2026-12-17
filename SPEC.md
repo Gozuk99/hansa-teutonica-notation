@@ -254,7 +254,9 @@ A later claim collects `TRs`. Like other unused markers, promos can pay for a Fa
   `TRtt`, `TRmm`, `TRt`, `TRm` or `TR-` record other outcomes, not an optional decline.
   Write responses after the complete `C` item. A live last turn can stop before a
   response; the next gameplay item or turn requires all transfers to be recorded.
-* `Pt HAM-LUB.1 -m` places a trader and returns a merchant to general stock for Block.
+* `Pt HAM-LUB.1 [BP=m]` places a trader and returns a merchant to general stock for Block.
+  The `[BP=...]` annotation is part of the Place item, not commentary; the
+  displacement `-<pay>` syntax is unchanged.
   Record the actual extra pieces paid, including by the owner. This applies to ordinary
   Place only, not to displacement, moves or marker actions.
 

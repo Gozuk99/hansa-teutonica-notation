@@ -22,6 +22,30 @@ String withPool(String pool) => '$setup[SilverPool "$pool"]\n\n';
 String resume(String items) => '$resumeHeader\n\n13. 1: $items\n';
 
 void main() {
+  test('Block annotation is distinct from displacement and survives format',
+      () {
+    final text = resume('Pt HAM-LUB.1   [BP=m]!? Dt HAM-LUB.2 -t');
+    final items = parseRecord(text).turns.single.items;
+    expect((items.first as Place).pay, 'm');
+    expect((items.last as Displace).pay, 't');
+    expect(writeRecord(parseRecord(text)),
+        resume('Pt HAM-LUB.1 [BP=m] Dt HAM-LUB.2 -t'));
+
+    for (final spelling in [
+      'Pt HAM-LUB.1 -m',
+      'Pt HAM-LUB.1 [BP=]',
+      'Pt HAM-LUB.1 [BP=x]',
+      'Pt HAM-LUB.1 [BP=ttt]',
+      'Pt HAM-LUB.1 [bp=m]',
+      'Dt HAM-LUB.1 [BP=m]',
+      'Dt HAM-LUB.1 -m [BP=t]',
+    ]) {
+      expect(() => parseRecord(resume(spelling)),
+          throwsA(isA<HtnParseException>()),
+          reason: spelling);
+    }
+  });
+
   test('the turn-13 snapshot and the original transcript agree on supplies',
       () {
     // Only this fixture: base desks, no upgrades, all route pieces are
@@ -111,8 +135,8 @@ void main() {
   });
 
   test('duplicate effects survive; a Favour payment is used, not deployed', () {
-    final twice =
-        resume('Pt HAM-LUB.1 -tm').replaceFirst('HAM-LUB=TR1', 'HAM-LUB=BL2');
+    final twice = resume('Pt HAM-LUB.1 [BP=tm]')
+        .replaceFirst('HAM-LUB=TR1', 'HAM-LUB=BL2');
     expect(errors(twice), isEmpty);
     expect(writeRecord(parseRecord(twice)), twice);
     final favour = resume('F IT[EXg,TRs]')
@@ -221,16 +245,18 @@ void main() {
     for (final record in [mixed, resumed]) {
       expect(errors(record), isEmpty);
       expect(writeRecord(parseRecord(record)), record);
-      expect(errors('${record}20. 2: Pt HAM-LUB.1 -t C HAM-STA >HAM (1: TRtt)'),
+      expect(
+          errors(
+              '${record}20. 2: Pt HAM-LUB.1 [BP=t] C HAM-STA >HAM (1: TRtt)'),
           isEmpty);
       expect(errors('${record}20. 2: Pt HAM-LUB.1'),
           contains(contains('Block payment')));
     }
-    expect(errors(resume('Pt HAM-LUB.1 -t')), isEmpty);
-    expect(
-        errors(resume('Pt HAM-STA.1 -t')), contains(contains('Block payment')));
+    expect(errors(resume('Pt HAM-LUB.1 [BP=t]')), isEmpty);
+    expect(errors(resume('Pt HAM-STA.1 [BP=t]')),
+        contains(contains('Block payment')));
     expect(errors(resume('M HAM-STA.1>HAM-LUB.1 Dt HAM-LUB.2 -t')), isEmpty);
-    expect(errors(resume('Pt HAM-LUB.1 -tm')),
+    expect(errors(resume('Pt HAM-LUB.1 [BP=tm]')),
         contains(contains('Block payment')));
   });
 

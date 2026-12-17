@@ -56,7 +56,8 @@ UPPER         = %x41-5A
 
 ; ---- actions ---------------------------------------------------------------
 income        = "I" [ 1*DIGIT "t" ] [ 1*DIGIT "m" ]
-place         = "P" piece 1*BLANK space [ 1*BLANK "-" 1*2piece ] ; Block payment
+place         = "P" piece 1*BLANK space [ 1*BLANK block-payment ]
+block-payment = %s"[BP=" 1*2piece "]"       ; extra pieces paid for Block
 displace      = "D" piece 1*BLANK space 1*BLANK "-" 1*2piece
 move          = "M" 1*( 1*BLANK step )
 step          = space ( ">" / "<>" ) space    ; "<>" swaps two pieces

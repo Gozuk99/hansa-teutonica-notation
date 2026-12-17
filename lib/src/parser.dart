@@ -162,7 +162,8 @@ class _Parser {
   }
 
   static final _incomeRe = RegExp(r'I((?:[0-9]+[tm])*)');
-  static final _placeRe = RegExp('P([tm]) +($spacePat)(?: +-([tm]{1,2}))?');
+  static final _placeRe =
+      RegExp(r'P([tm]) +(' + spacePat + r')(?: +\[BP=([tm]{1,2})\])?');
   static final _displaceRe = RegExp('D([tm]) +($spacePat) +-([tm]{1,2})');
   static final _stepRe = RegExp('($spacePat)(<>|>)($spacePat)');
   static final _routeRe = RegExp('C +($routePat)');
